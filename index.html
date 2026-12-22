@@ -38,23 +38,23 @@ h1{font-size:34px;letter-spacing:-.02em;margin:0}
 h2{font-size:22px;letter-spacing:-.01em;margin:30px 0 4px}
 .rule{border:none;border-top:1px solid var(--line);margin:10px 0 18px}
 .hero{display:grid;grid-template-columns:1.5fr 1fr;gap:18px}
-.hero-card{border-radius:16px;padding:26px;color:#fff;min-height:230px;display:flex;flex-direction:column;justify-content:flex-end;cursor:pointer;position:relative;overflow:hidden;box-shadow:0 14px 34px rgba(0,0,0,.18)}
+.hero-card{border-radius:16px;padding:26px;color:#fff;min-height:230px;display:flex;flex-direction:column;justify-content:flex-end;cursor:pointer;position:relative;overflow:hidden;box-shadow:0 6px 18px rgba(0,0,0,.14)}
 .hero-card:active{transform:scale(.995)}
 .hero-card .kicker{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;opacity:.9}
 .hero-card .big{font-size:32px;font-weight:800;letter-spacing:-.02em;line-height:1.1;margin:6px 0}
 .hero-card .small{opacity:.92;font-size:14px}
-.hero-emoji{position:absolute;right:18px;top:8px;font-size:96px;opacity:.9;filter:drop-shadow(0 10px 18px rgba(0,0,0,.3))}
+.hero-emoji{position:absolute;right:18px;top:8px;font-size:96px;opacity:.9;}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:20px}
-.card{cursor:pointer}
+.card{cursor:pointer;content-visibility:auto;contain-intrinsic-size:200px}
 .card:active{transform:scale(.98)}
-.art img{width:100%;height:100%;object-fit:cover;border-radius:12px}.thumb img{width:100%;height:100%;object-fit:cover;border-radius:7px}.art{aspect-ratio:1;border-radius:12px;display:grid;place-items:center;font-size:58px;color:#fff;box-shadow:0 8px 22px rgba(0,0,0,.16);position:relative;overflow:hidden}
+.art img{width:100%;height:100%;object-fit:cover;border-radius:12px}.thumb img{width:100%;height:100%;object-fit:cover;border-radius:7px}.art{aspect-ratio:1;border-radius:12px;display:grid;place-items:center;font-size:58px;color:#fff;box-shadow:0 4px 12px rgba(0,0,0,.12);position:relative;overflow:hidden}
 .art .playbadge{position:absolute;right:10px;bottom:10px;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.92);color:var(--red);display:grid;place-items:center;font-size:15px;opacity:0;transition:opacity .15s}
 .card:hover .playbadge,.row:hover .playbadge{opacity:1}
 .card b{display:block;margin-top:9px;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .card span{color:var(--muted);font-size:13px}
 /* Song rows */
 .rows{border-top:1px solid var(--line)}
-.row{display:flex;align-items:center;gap:14px;padding:9px 8px;border-bottom:1px solid var(--line);cursor:pointer;border-radius:8px}
+.row{content-visibility:auto;contain-intrinsic-size:64px;display:flex;align-items:center;gap:14px;padding:9px 8px;border-bottom:1px solid var(--line);cursor:pointer;border-radius:8px}
 .row:hover{background:var(--card)}
 .row.active{background:rgba(250,45,72,.07)}
 .thumb{width:44px;height:44px;border-radius:7px;display:grid;place-items:center;font-size:21px;color:#fff;flex:none;position:relative}
@@ -71,7 +71,7 @@ h2{font-size:22px;letter-spacing:-.01em;margin:30px 0 4px}
 .dur{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums;min-width:36px;text-align:right}
 .empty{padding:36px;text-align:center;color:var(--muted)}
 /* Player */
-.player{position:fixed;left:0;right:0;bottom:0;z-index:10;background:rgba(255,255,255,.86);backdrop-filter:blur(28px) saturate(180%);-webkit-backdrop-filter:blur(28px) saturate(180%);border-top:1px solid var(--line);padding:10px 18px calc(10px + env(safe-area-inset-bottom))}
+.player{position:fixed;left:0;right:0;bottom:0;z-index:10;background:rgba(255,255,255,.97);border-top:1px solid var(--line);padding:10px 18px calc(10px + env(safe-area-inset-bottom))}
 .player-inner{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px}
 .now{display:flex;align-items:center;gap:12px;min-width:0}
 .now .thumb{width:50px;height:50px;border-radius:8px;font-size:24px}
@@ -97,7 +97,7 @@ footer{color:var(--muted);font-size:12.5px;margin-top:36px;line-height:1.6}
   .player{bottom:52px}
   .player-inner{grid-template-columns:1fr auto}
   .right{display:none}
-  .mobile-nav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:11;background:rgba(255,255,255,.92);backdrop-filter:blur(24px);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+  .mobile-nav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:11;background:rgba(255,255,255,.92);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
   .mobile-nav button{flex:1;background:none;border:none;font-size:11px;color:var(--muted);cursor:pointer;padding:4px 0}
   .mobile-nav button .ic{display:block;font-size:21px;color:var(--muted)}
   .mobile-nav button.active{color:var(--red)}
@@ -326,7 +326,14 @@ function playTrack(i){
 function setPlaying(p){
   playing=p;$("playBtn").textContent=p?"⏸":"▶";
   if(current>=0)document.title=(p?"▶ ":"")+tracks[current].title+" — SurTaal";
-  render();
+  document.querySelectorAll(".row").forEach(r=>{
+    const on=+r.dataset.i===current;
+    r.classList.toggle("active",on);
+    r.classList.toggle("playing",on&&p);
+  });
+  document.querySelectorAll(".card .playbadge").forEach(b=>b.textContent="▶");
+  const card=document.querySelector('.card[data-i="'+current+'"] .playbadge');
+  if(card)card.textContent=p?"⏸":"▶";
 }
 function toggle(){
   if(current<0){playTrack(0);return;}
@@ -371,7 +378,7 @@ setInterval(()=>{
   $("cur").textContent=fmt(pos);
   if(t.dur)$("seek").value=Math.min(100,pos/t.dur*100);
   if(!t.url&&playing&&pos>=t.dur){repeat?playTrack(current):move(1);}
-},400);
+},500);
 
 /* ---- Views & search ---- */
 const VIEW_META={
@@ -416,7 +423,7 @@ async function loadAudius(url){
       tracks.push({id:"a-"+t.id,source:"audius",title:t.title.trim(),
         artist:(t.user&&t.user.name)||"Unknown Artist",album:t.genre||"Audius",
         emoji:"🎵",hue:Math.floor(Math.random()*360),dur:t.duration||0,
-        artwork:t.artwork&&t.artwork["480x480"],
+        artwork:t.artwork&&t.artwork["150x150"],
         url:"https://api.audius.co/v1/tracks/"+t.id+"/stream?app_name=SurTaal"});
     });
     audiusLoaded=true;render();
