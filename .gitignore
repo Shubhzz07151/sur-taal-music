@@ -1,0 +1,11 @@
+# OS / editor noise
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Your personal music files should not be committed
+*.mp3
+*.wav
+*.m4a
+*.flac
