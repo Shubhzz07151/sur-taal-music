@@ -121,6 +121,37 @@ body.dark .nav-item:hover{background:rgba(255,255,255,.07)}
 .lyric-line{font-size:21px;font-weight:700;line-height:1.45;color:var(--muted);padding:5px 0;transition:color .2s}
 .lyric-line.on{color:var(--red)}
 .qbtn{background:none;border:none;font-size:17px;cursor:pointer;color:var(--muted);padding:6px}
+
+/* ---- v8 premium UI ---- */
+:root{--red:#fa2d48}
+body{background:linear-gradient(180deg,#fff5f6,#ffffff 320px)}
+body.dark{background:radial-gradient(900px 500px at 80% -10%,#3a0d1c,#0b0b10 60%)}
+main{padding-top:26px}
+h1{font-size:clamp(30px,4.5vw,44px);letter-spacing:-.02em}
+.sub{font-size:15px}
+.top-actions{gap:9px;margin-bottom:14px}
+.chip{padding:10px 16px;border-radius:99px;border:1px solid var(--line);background:var(--card);box-shadow:0 2px 10px rgba(0,0,0,.05);transition:transform .15s,box-shadow .15s}
+.chip:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(250,45,72,.16)}
+.hero-card{border-radius:22px;box-shadow:0 14px 34px rgba(0,0,0,.16)}
+.card{border-radius:18px;padding:12px;background:var(--card);box-shadow:0 4px 16px rgba(0,0,0,.06)}
+.card .art{border-radius:14px}
+.row{border-radius:16px;padding:10px 12px;margin-bottom:8px;background:var(--card);border:1px solid var(--line)}
+.row:hover{box-shadow:0 6px 18px rgba(0,0,0,.08)}
+.row.playing{outline:2px solid var(--red)}
+.thumb{border-radius:12px}
+.player{left:12px;right:12px;bottom:12px;border-radius:20px;border:1px solid var(--line);box-shadow:0 18px 44px rgba(0,0,0,.22);padding:12px 16px}
+@media(max-width:820px){.player{bottom:78px;left:8px;right:8px;padding:10px 12px}.mobile-nav{border-top:1px solid var(--line)}}
+.ctrl button{width:42px;height:42px;border-radius:50%;font-size:17px}
+.ctrl button:hover{background:rgba(250,45,72,.1)}
+#playBtn{width:54px;height:54px;background:linear-gradient(135deg,#fa2d48,#ff6482);color:#fff;font-size:21px;box-shadow:0 8px 22px rgba(250,45,72,.4)}
+#playBtn:hover{background:linear-gradient(135deg,#fa2d48,#ff6482)}
+.now .thumb{width:54px;height:54px;border-radius:14px}
+input[type=range]{accent-color:var(--red)}
+.nav-item{border-radius:12px;padding:10px 12px}
+.nav-item.active{background:rgba(250,45,72,.12);color:var(--red);font-weight:700}
+.mobile-nav button.active{color:var(--red)}
+.search,.mobile-search{border-radius:99px;padding:11px 16px}
+.genre.on{background:linear-gradient(135deg,#fa2d48,#ff6482);color:#fff;border-color:transparent}
 @media(min-width:821px){.mobile-search{display:none}}
 </style>
 </head>
@@ -558,9 +589,11 @@ setInterval(()=>{
 document.querySelectorAll(".genre").forEach(b=>b.onclick=async()=>{
   view="trending";query="";
   document.querySelectorAll(".nav-item").forEach(n=>n.classList.toggle("active",n.dataset.view==="trending"));
-  document.querySelectorAll(".genre").forEach(x=>x.style.outline="");
-  b.style.outline="2px solid var(--red)";
-  $("rows").innerHTML='<div class="empty">Gaane load ho rahe hain…</div>';
+  document.querySelectorAll(".genre").forEach(x=>x.classList.remove("on"));
+  b.classList.add("on");
+  $("pageTitle").textContent=b.dataset.genre?b.textContent.trim()+" Gaane":"Trending Songs";
+  $("pageSub").textContent=b.dataset.genre?"Is genre ke trending asli gaane.":"Artists ke diye hue asli gaane, bina ads.";
+  $("grid").innerHTML="";$("rows").innerHTML='<div class="empty">Gaane load ho rahe hain…</div>';
   await loadTrending(b.dataset.genre);
   render();
 });
