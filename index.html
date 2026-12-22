@@ -503,8 +503,8 @@ async function loadAudius(url){
     audiusLoaded=true;render();
   }catch(e){/* offline: demo beats still work */}
 }
-function loadTrending(){
-  if(!audiusLoaded)loadAudius("https://api.audius.co/v1/tracks/trending?app_name=SurTaal&limit=24");
+function loadTrending(genre=""){
+  loadAudius("https://api.audius.co/v1/tracks/trending?app_name=SurTaal&limit=24"+(genre?"&genre="+encodeURIComponent(genre):""));
 }
 let searchTimer=null;
 function audiusSearch(q){
@@ -592,6 +592,8 @@ document.querySelectorAll(".genre").forEach(b=>b.onclick=async()=>{
   document.querySelectorAll(".genre").forEach(x=>x.classList.remove("on"));
   b.classList.add("on");
   $("pageTitle").textContent=b.dataset.genre?b.textContent.trim()+" Gaane":"Trending Songs";
+  $("gridTitle").textContent=b.dataset.genre?b.textContent.trim()+" Trending 🔥":"Trending Now 🔥";
+  $("heroSection").style.display="none";
   $("pageSub").textContent=b.dataset.genre?"Is genre ke trending asli gaane.":"Artists ke diye hue asli gaane, bina ads.";
   $("grid").innerHTML="";$("rows").innerHTML='<div class="empty">Gaane load ho rahe hain…</div>';
   await loadTrending(b.dataset.genre);
