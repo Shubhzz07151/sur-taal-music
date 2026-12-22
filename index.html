@@ -104,6 +104,23 @@ footer{color:var(--muted);font-size:12.5px;margin-top:36px;line-height:1.6}
   .mobile-nav button.active .ic{color:var(--red)}
   .mobile-search{width:100%;padding:10px 13px;border-radius:10px;border:none;background:rgba(0,0,0,.06);font-size:15px;outline:none;margin:14px 0 4px}
 }
+
+body.dark{--text:#f5f5f7;--muted:#a1a1a6;--line:rgba(255,255,255,.12);--bg:#0b0b10;--card:#1c1c22}
+body.dark aside{background:#14141a}
+body.dark .search,body.dark .mobile-search{background:rgba(255,255,255,.1);color:var(--text)}
+body.dark .player{background:rgba(20,20,26,.97)}
+body.dark .mobile-nav{background:rgba(20,20,26,.97)}
+body.dark .nav-item:hover{background:rgba(255,255,255,.07)}
+.top-actions{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--text);padding:9px 14px;border-radius:99px;font-size:13.5px;font-weight:600;cursor:pointer}
+.chip:active{transform:scale(.97)}
+.overlay{position:fixed;inset:0;z-index:30;background:var(--bg);color:var(--text);overflow:auto;padding:22px 20px 40px;display:none}
+.overlay.open{display:block}
+.overlay h2{margin:6px 0 16px}
+.overlay .close{float:right;border:none;background:var(--card);color:var(--text);width:38px;height:38px;border-radius:50%;font-size:17px;cursor:pointer}
+.lyric-line{font-size:21px;font-weight:700;line-height:1.45;color:var(--muted);padding:5px 0;transition:color .2s}
+.lyric-line.on{color:var(--red)}
+.qbtn{background:none;border:none;font-size:17px;cursor:pointer;color:var(--muted);padding:6px}
 @media(min-width:821px){.mobile-search{display:none}}
 </style>
 </head>
@@ -118,6 +135,7 @@ footer{color:var(--muted);font-size:12.5px;margin-top:36px;line-height:1.6}
     <div class="side-label">Library</div>
     <div class="nav-item" data-view="trending"><span class="ic">🔥</span>Trending Songs</div>
     <div class="nav-item" data-view="songs"><span class="ic">♪</span> Songs</div>
+    <div class="nav-item" data-view="recent"><span class="ic">↺</span>Recently Played</div>
     <div class="nav-item" data-view="favorites"><span class="ic">♥</span> Favorites</div>
     <label class="add-btn" for="fileInput">＋ Add Your Songs</label>
     <button class="add-btn" id="installBtn" style="width:100%;border:none;background:#1d1d1f">⬇ Download App</button>
@@ -127,6 +145,12 @@ footer{color:var(--muted);font-size:12.5px;margin-top:36px;line-height:1.6}
   <main>
     <h1 id="pageTitle">Listen Now</h1>
     <p class="sub" id="pageSub">Your music, your vibe. Press play.</p>
+    <div class="top-actions">
+      <button class="chip" id="themeBtn">🌙 Dark Mode</button>
+      <button class="chip" id="lyricsBtn">📝 Lyrics</button>
+      <button class="chip" id="queueBtn">☰ Queue</button>
+      <button class="chip" id="sleepBtn">😴 Sleep Timer: Off</button>
+    </div>
     <input class="mobile-search" id="searchM" type="search" placeholder="Search" aria-label="Search">
 
     <section id="heroSection">
@@ -159,6 +183,8 @@ footer{color:var(--muted);font-size:12.5px;margin-top:36px;line-height:1.6}
   </main>
 </div>
 
+<section class="overlay" id="lyricsOverlay"><button class="close" data-close="lyricsOverlay">✕</button><h2 id="lyricsTitle">Lyrics</h2><div id="lyricsBody"><p class="sub">Gaana chalao, lyrics yahan aayenge.</p></div></section>
+<section class="overlay" id="queueOverlay"><button class="close" data-close="queueOverlay">✕</button><h2>Queue</h2><p class="sub">Gaane ke saamne ＋ dabane se woh queue mein jud jayega. Agla gaana queue se chalega.</p><div class="rows" id="queueRows"></div></section>
 <nav class="mobile-nav">
   <button data-view="listen" class="active"><span class="ic">▶</span>Listen Now</button>
   <button data-view="browse"><span class="ic">▦</span>Browse</button>
@@ -206,6 +232,8 @@ const DEMOS=[
  {id:"d8",title:"Romantic Rain",artist:"SurTaal Loops",album:"Demo Beats",emoji:"💗",hue:330,dur:40,bpm:82,style:"lofi",root:98,chords:[[196,246.94,293.66],[174.61,220,261.63],[164.81,196,246.94],[196,246.94,293.66]]}
 ];
 let tracks=[...DEMOS], current=-1, playing=false, shuffle=false, repeat=false, view="listen";
+let recentIds=JSON.parse(localStorage.getItem("surtaal-recent")||"[]");
+let queue=[];
 let favs=new Set(JSON.parse(localStorage.getItem("surtaal-favs")||"[]"));
 const $=id=>document.getElementById(id);
 const audio=$("audio");
@@ -219,7 +247,7 @@ const query=()=>($("search").value||$("searchM").value||"").trim().toLowerCase()
 function visible(){
   const q=query();
   return tracks.map((t,i)=>({t,i})).filter(({t})=>
-    (view!=="favorites"||favs.has(t.id)) && (view!=="trending"||t.source==="audius") && (view==="trending"||view==="favorites"||t.source!=="audius"||view==="browse") &&
+    (view!=="favorites"||favs.has(t.id)) && (view!=="trending"||t.source==="audius") && (view!=="recent"||recentIds.includes(t.id)) && (view==="trending"||view==="favorites"||t.source!=="audius"||view==="browse") &&
     (!q||(t.title+" "+t.artist+" "+(t.album||"")).toLowerCase().includes(q)));
 }
 
@@ -236,12 +264,13 @@ function render(){
       <div class="thumb" style="background:${artBg(t)}">${t.artwork?`<img src="${t.artwork}" alt="" loading="lazy">`:t.emoji}</div>
       <div class="meta"><b>${esc(t.title)}</b><span>${esc(t.artist)}${t.album?" — "+esc(t.album):""}</span></div>
       <div class="eq"><i></i><i></i><i></i></div>
+      <button class="qbtn" data-queue="${i}" aria-label="Add to queue">＋</button>
       <button class="heart ${favs.has(t.id)?"fav":""}" data-fav="${t.id}" aria-label="Favorite">♥</button>
       <span class="dur">${t.dur?fmt(t.dur):"--:--"}</span>
     </div>`).join("")
     :`<div class="empty">No songs found.</div>`;
   document.querySelectorAll("[data-i]").forEach(el=>el.addEventListener("click",e=>{
-    if(e.target.dataset.fav)return;
+    if(e.target.dataset.fav||e.target.dataset.queue!==undefined)return;
     const i=+el.dataset.i;
     if(i===current)toggle();else playTrack(i);
   }));
@@ -321,7 +350,9 @@ function playTrack(i){
   document.title="▶ "+t.title+" — SurTaal";
   if(t.url){stopDemo();audio.src=t.url;audio.volume=$("volume").value/100;audio.play();}
   else{audio.pause();audio.removeAttribute("src");startDemo(t);}
-  setPlaying(true);render();syncNowFav();
+  recentIds=[t.id,...recentIds.filter(x=>x!==t.id)].slice(0,20);
+  localStorage.setItem("surtaal-recent",JSON.stringify(recentIds));
+  setPlaying(true);render();syncNowFav();loadLyrics(t);
 }
 function setPlaying(p){
   playing=p;$("playBtn").textContent=p?"⏸":"▶";
@@ -343,6 +374,7 @@ function toggle(){
 }
 function move(dir){
   if(!tracks.length)return;
+  if(dir>0&&queue.length){playTrack(queue.shift());renderQueue();return;}
   playTrack(shuffle?Math.floor(Math.random()*tracks.length):(current+dir+tracks.length)%tracks.length);
 }
 function syncNowFav(){
@@ -386,6 +418,7 @@ const VIEW_META={
   browse:["Browse","Demo beats and your own songs, all in one place.","All Tracks",true],
   songs:["Songs","Everything in your library.","Library",false],
   favorites:["Favorites","Songs you loved with ♥.","Your Favorites",false],
+  recent:["Recently Played","Jo gaane tumne haal mein sune.","History",false],
   trending:["Trending Songs","Asli gaane, naye artists ke — Audius se live. Search karke aur gaane bhi dhundho.","Trending Now 🔥",false]
 };
 function setView(v){
@@ -447,6 +480,70 @@ document.querySelectorAll("#installBtn").forEach(b=>b.addEventListener("click",a
   else if(/iphone|ipad/i.test(navigator.userAgent)){alert("iPhone par app lagane ke liye: neeche Share button dabao, phir 'Add to Home Screen' chuno. SurTaal ka icon home screen par aa jayega.");}
   else{alert("Browser ke menu (⋮) mein 'Install app' ya 'Add to Home screen' chuno. SurTaal phone mein app ki tarah lag jayega.");}
 }));
+
+/* ---- Echo-style extras: dark mode, lyrics, queue, sleep timer ---- */
+function applyTheme(dark){
+  document.body.classList.toggle("dark",dark);
+  localStorage.setItem("surtaal-theme",dark?"dark":"light");
+  $("themeBtn").textContent=dark?"☀️ Light Mode":"🌙 Dark Mode";
+}
+applyTheme(localStorage.getItem("surtaal-theme")==="dark");
+$("themeBtn").onclick=()=>applyTheme(!document.body.classList.contains("dark"));
+document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>$(b.dataset.close).classList.remove("open"));
+$("lyricsBtn").onclick=()=>$("lyricsOverlay").classList.add("open");
+$("queueBtn").onclick=()=>{renderQueue();$("queueOverlay").classList.add("open");};
+function renderQueue(){
+  $("queueRows").innerHTML=queue.length?queue.map((i,k)=>{const t=tracks[i];return `
+    <div class="row"><div class="thumb" style="background:${artBg(t)}">${t.artwork?`<img src="${t.artwork}" alt="">`:t.emoji}</div>
+    <div class="meta"><b>${esc(t.title)}</b><span>${esc(t.artist)}</span></div>
+    <button class="qbtn" data-qdel="${k}">✕</button></div>`;}).join("")
+    :'<div class="empty">Queue khaali hai. Kisi gaane ke saamne ＋ dabao.</div>';
+  document.querySelectorAll("[data-qdel]").forEach(b=>b.onclick=()=>{queue.splice(+b.dataset.qdel,1);renderQueue();});
+}
+document.addEventListener("click",e=>{
+  const q=e.target.dataset&&e.target.dataset.queue;
+  if(q!==undefined&&q!==null&&q!==""){queue.push(+q);e.target.textContent="✓";setTimeout(()=>e.target.textContent="＋",900);}
+});
+let sleepMins=0,sleepTimer=null;
+$("sleepBtn").onclick=()=>{
+  const opts=[0,15,30,45,60];
+  sleepMins=opts[(opts.indexOf(sleepMins)+1)%opts.length];
+  $("sleepBtn").textContent="😴 Sleep Timer: "+(sleepMins?sleepMins+" min":"Off");
+  clearTimeout(sleepTimer);
+  if(sleepMins)sleepTimer=setTimeout(()=>{if(playing)toggle();sleepMins=0;$("sleepBtn").textContent="😴 Sleep Timer: Off";},sleepMins*60000);
+};
+let lyricLines=[];
+async function loadLyrics(t){
+  lyricLines=[];
+  $("lyricsTitle").textContent=t.title+" — Lyrics";
+  if(t.source!=="audius"&&!t.url){$("lyricsBody").innerHTML='<p class="sub">Ye demo beat hai, isme shabdon wale lyrics nahi hain. Trending Songs mein asli gaana chalao, lyrics yahan aayenge.</p>';return;}
+  $("lyricsBody").innerHTML='<p class="sub">Lyrics dhundh raha hoon…</p>';
+  try{
+    const clean=t.title.replace(/\(.*?\)/g,"").trim();
+    const r=await fetch("https://lrclib.net/api/search?track_name="+encodeURIComponent(clean));
+    const j=await r.json();
+    const hit=(j||[]).find(x=>x.syncedLyrics)||(j||[]).find(x=>x.plainLyrics);
+    if(!hit){$("lyricsBody").innerHTML='<p class="sub">Is gaane ke lyrics nahi mile. Dusra gaana try karo.</p>';return;}
+    if(hit.syncedLyrics){
+      lyricLines=hit.syncedLyrics.split("\n").map(line=>{
+        const m=line.match(/^\[(\d+):(\d+(?:\.\d+)?)\]\s?(.*)$/);
+        return m?{time:+m[1]*60+ +m[2],text:m[3]}:null;
+      }).filter(Boolean);
+      $("lyricsBody").innerHTML=lyricLines.map((l,i)=>`<div class="lyric-line" id="lyr-${i}">${esc(l.text)||"♪"}</div>`).join("");
+    }else{
+      $("lyricsBody").innerHTML=hit.plainLyrics.split("\n").map(l=>`<div class="lyric-line">${esc(l)||"♪"}</div>`).join("");
+    }
+  }catch(e){$("lyricsBody").innerHTML='<p class="sub">Lyrics load nahi hue. Internet check karke dobara gaana chalao.</p>';}
+}
+setInterval(()=>{
+  if(!lyricLines.length||!playing)return;
+  const t=tracks[current];if(!t||!t.url)return;
+  const pos=audio.currentTime;let idx=-1;
+  lyricLines.forEach((l,i)=>{if(pos>=l.time)idx=i;});
+  lyricLines.forEach((l,i)=>{const el=$("lyr-"+i);if(el)el.classList.toggle("on",i===idx);});
+  const on=$("lyr-"+idx);
+  if(on&&$("lyricsOverlay").classList.contains("open"))on.scrollIntoView({block:"center",behavior:"smooth"});
+},700);
 
 loadTrending();
 render();
