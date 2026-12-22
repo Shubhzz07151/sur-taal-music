@@ -587,7 +587,7 @@ setInterval(()=>{
 },700);
 
 document.querySelectorAll(".genre").forEach(b=>b.onclick=async()=>{
-  view="trending";query="";
+  view="trending";$("search").value="";$("searchM").value="";
   document.querySelectorAll(".nav-item").forEach(n=>n.classList.toggle("active",n.dataset.view==="trending"));
   document.querySelectorAll(".genre").forEach(x=>x.classList.remove("on"));
   b.classList.add("on");
