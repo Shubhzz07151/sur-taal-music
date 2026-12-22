@@ -2,24 +2,52 @@
 
 A beautiful, premium-looking music player that runs entirely in the browser.
 No build step, no dependencies, no sign-up — just open `index.html` and press play.
+Live: https://shubhzz07151.github.io/sur-taal-music/
 
 ![License: MIT](https://img.shields.io/badge/License-MIT-purple.svg)
 ![No dependencies](https://img.shields.io/badge/dependencies-none-pink.svg)
 
-## ✨ Features
+## ✨ Features (v12)
 
-- **6 built-in demo tracks** — original loops generated live with the Web Audio API
-  (Midnight Drive, Monsoon Morning, Gym Mode, Lo-fi Chai, Neon City, Focus Flow).
-  Nothing is downloaded and nothing is copyrighted.
+- **Sab tarah ke gaane, legal sources se** — real songs stream from
+  [Audius](https://audius.co), where independent artists share their music free.
+  20 genre collections: Trending, Hip-Hop, Electronic, Pop, Rock, Lo-Fi, R&B,
+  Jazz, Metal, Classical, Country, Folk, Latin, Reggae, Punk, Alternative,
+  Dance, World, Devotional and Comedy.
+- **Mood / language collections** — Hindi, Punjabi, Bollywood Mix, Romantic,
+  Party, Workout, Chill and Sad. These are independent-artist collections found
+  via Audius search — **not** an official Bollywood/film catalog, and SurTaal
+  does not stream YouTube/YouTube Music or any copyrighted catalog.
+- **Aur Gaane Load Karo** — load the next page of songs for the current genre,
+  collection or search, without duplicates.
+- **Search from anywhere** — type 3+ letters in any view and SurTaal searches
+  Audius for matching songs.
+- **My Playlists** — ♥ your favorite songs, tap **＋ Playlist Banao** to save
+  them as a named playlist, then play the whole playlist or delete it.
+  Playlists are stored in your browser (localStorage) and survive refresh.
+- **8 built-in demo beats** — original loops generated live with the Web Audio
+  API (Midnight Drive, Monsoon Morning, Gym Mode, Lo-fi Chai, Neon City,
+  Focus Flow, Punjabi Tadka, Romantic Rain). Nothing copyrighted.
 - **Add your own MP3s** — pick files from your device and play them instantly.
   Your files never leave your device; there is no server and no upload.
-- **Search** your playlist as you type.
-- **Favorites** with the ♥ button — remembered between visits (localStorage).
-- **Shuffle, repeat, next/previous**, seek bar, and volume control.
-- **Animated visualizer bars** and a pulsing album cover while music plays.
-- **Keyboard shortcut:** press `Space` to play/pause.
-- **Glassmorphism UI** — dark, colorful, mobile-friendly, works from 360px phones
-  to desktop.
+- **Lyrics** (synced where available, via LRCLIB), **queue**, **sleep timer**,
+  **recently played**, **favorites**, **dark mode**.
+- **Installable app (PWA)** — add SurTaal to your home screen; it opens like a
+  real app. Songs stream live, so internet is needed for Audius tracks.
+- **Shuffle, repeat, next/previous**, seek bar, volume, and `Space` to
+  play/pause.
+
+## 🎼 Where the music comes from (honest note)
+
+SurTaal only plays music from legal sources:
+
+1. **Audius** — independent artists who chose to share/stream their tracks free.
+2. **Your own MP3 files** — played locally from your device.
+3. **Built-in demo beats** — original loops synthesized in your browser.
+
+It does **not** include Bollywood/film songs or any label catalog, and it does
+not rip or re-stream YouTube/YouTube Music. Big commercial songs need licences
+from the labels, which a free open-source player cannot include.
 
 ## 🚀 Quick start
 
@@ -45,20 +73,10 @@ python3 -m http.server 8000
 
 ## 🛠 Tech
 
-Plain **HTML + CSS + JavaScript** in a single file (`index.html`).
+Plain **HTML + CSS + JavaScript** in a single file (`index.html`), plus a small
+service worker (`sw.js`) and `manifest.json` for the installable app.
 Demo music is synthesized with the [Web Audio API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API);
-your own files play through the standard `<audio>` element.
-
-## 🎼 Make your own demo track
-
-Add an entry to the `DEMOS` list in `index.html`:
-
-```js
-{ id:"d7", title:"My Loop (Demo)", artist:"Your Name", emoji:"🎸",
-  hue:120, dur:32, bpm:100,
-  notes:[220, 261.63, 329.63, 392],  // melody notes in Hz
-  bass:110 }                          // bass note in Hz
-```
+Audius songs and your own files play through the standard `<audio>` element.
 
 ## 🤝 Contributing
 

@@ -153,6 +153,17 @@ input[type=range]{accent-color:var(--red)}
 .search,.mobile-search{border-radius:99px;padding:11px 16px}
 .genre.on{background:linear-gradient(135deg,#fa2d48,#ff6482);color:#fff;border-color:transparent}
 @media(min-width:821px){.mobile-search{display:none}}
+/* ---- v12: scrolling chip rows, collections, load more, playlists ---- */
+.chip-row{display:flex;gap:9px;flex-wrap:nowrap;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.chip-row::-webkit-scrollbar{display:none}
+.chip-row .chip{flex:none;white-space:nowrap}
+.chip.mood.on{background:linear-gradient(135deg,#a100f2,#fa2d48);color:#fff;border-color:transparent}
+.row-label{font-size:12px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:14px 0 6px}
+#loadMoreWrap{text-align:center;margin:22px 0 6px}
+#loadMoreBtn{padding:13px 26px;font-size:15px;background:linear-gradient(135deg,#fa2d48,#ff6482);color:#fff;border:none;box-shadow:0 8px 22px rgba(250,45,72,.35)}
+#loadMoreBtn:disabled{opacity:.55}
+.pl-actions{display:flex;gap:9px;flex-wrap:wrap;margin:0 0 14px}
+.pl-del{margin-top:8px;background:none;border:none;color:var(--red);font-size:13px;font-weight:650;cursor:pointer;padding:0}
 </style>
 </head>
 <body>
@@ -168,6 +179,7 @@ input[type=range]{accent-color:var(--red)}
     <div class="nav-item" data-view="songs"><span class="ic">♪</span> Songs</div>
     <div class="nav-item" data-view="recent"><span class="ic">↺</span>Recently Played</div>
     <div class="nav-item" data-view="favorites"><span class="ic">♥</span> Favorites</div>
+    <div class="nav-item" data-view="playlists"><span class="ic">🎧</span> My Playlists</div>
     <label class="add-btn" for="fileInput">＋ Add Your Songs</label>
     <button class="add-btn" id="installBtn" style="width:100%;border:none;background:#1d1d1f">⬇ Download App</button>
     <p class="side-note">Demo tracks are original beats generated live in your browser. Your own MP3s never leave your device.</p>
@@ -181,8 +193,11 @@ input[type=range]{accent-color:var(--red)}
       <button class="chip" id="lyricsBtn">📝 Lyrics</button>
       <button class="chip" id="queueBtn">☰ Queue</button>
       <button class="chip" id="sleepBtn">😴 Sleep Timer: Off</button>
+      <button class="chip" id="savePlaylistBtn">＋ Playlist Banao</button>
+      <button class="chip" id="playlistsBtn">🎧 My Playlists</button>
     </div>
-    <div class="top-actions" id="genreRow">
+    <div class="row-label">Genre — sab tarah ke gaane</div>
+    <div class="top-actions chip-row" id="genreRow">
       <button class="chip genre" data-genre="">🔥 Sab Trending</button>
       <button class="chip genre" data-genre="Hip-Hop/Rap">🎤 Hip-Hop</button>
       <button class="chip genre" data-genre="Electronic">🎛️ Electronic</button>
@@ -191,6 +206,29 @@ input[type=range]{accent-color:var(--red)}
       <button class="chip genre" data-genre="Lo-Fi">☕ Lo-Fi</button>
       <button class="chip genre" data-genre="R&B/Soul">💜 R&amp;B</button>
       <button class="chip genre" data-genre="Jazz">🎷 Jazz</button>
+      <button class="chip genre" data-genre="Metal">🤘 Metal</button>
+      <button class="chip genre" data-genre="Classical">🎻 Classical</button>
+      <button class="chip genre" data-genre="Country">🤠 Country</button>
+      <button class="chip genre" data-genre="Folk">🪕 Folk</button>
+      <button class="chip genre" data-genre="Latin">💃 Latin</button>
+      <button class="chip genre" data-genre="Reggae">🌴 Reggae</button>
+      <button class="chip genre" data-genre="Punk">⚡ Punk</button>
+      <button class="chip genre" data-genre="Alternative">🌈 Alternative</button>
+      <button class="chip genre" data-genre="Dance">🪩 Dance</button>
+      <button class="chip genre" data-genre="World">🌍 World</button>
+      <button class="chip genre" data-genre="Devotional">🙏 Devotional</button>
+      <button class="chip genre" data-genre="Comedy">😂 Comedy</button>
+    </div>
+    <div class="row-label">Mood / Language Collections — independent artists ke gaane</div>
+    <div class="top-actions chip-row" id="moodRow">
+      <button class="chip mood" data-name="Hindi" data-query="hindi">🇮🇳 Hindi</button>
+      <button class="chip mood" data-name="Punjabi" data-query="punjabi">🪘 Punjabi</button>
+      <button class="chip mood" data-name="Bollywood Mix" data-query="bollywood">🎬 Bollywood Mix</button>
+      <button class="chip mood" data-name="Romantic" data-query="romantic hindi">💗 Romantic</button>
+      <button class="chip mood" data-name="Party" data-query="party dance">🎉 Party</button>
+      <button class="chip mood" data-name="Workout" data-query="workout">💪 Workout</button>
+      <button class="chip mood" data-name="Chill" data-query="chill lofi">🌙 Chill</button>
+      <button class="chip mood" data-name="Sad" data-query="sad hindi">💔 Sad</button>
     </div>
     <input class="mobile-search" id="searchM" type="search" placeholder="Search" aria-label="Search">
 
@@ -215,12 +253,17 @@ input[type=range]{accent-color:var(--red)}
     <hr class="rule">
     <section class="grid" id="grid"></section>
 
-    <h2>Songs</h2>
+    <div class="pl-actions" id="plActions" style="display:none">
+      <button class="chip" id="playAllBtn">▶ Playlist Chalao</button>
+      <button class="chip" id="deletePlaylistBtn">🗑 Playlist Delete Karo</button>
+    </div>
+    <h2 id="rowsTitle">Songs</h2>
     <hr class="rule">
     <section class="rows" id="rows"></section>
+    <div id="loadMoreWrap" style="display:none"><button class="chip" id="loadMoreBtn">⬇ Aur Gaane Load Karo</button></div>
 
     <footer>SurTaal is an open-source music player built with plain HTML, CSS &amp; JavaScript.<br>
-    Demo tracks are original loops generated with the Web Audio API — no copyrighted music. Trending Songs stream from Audius, where independent artists share their music free. Add your own MP3 files to play them here.</footer>
+    Demo tracks are original loops generated with the Web Audio API — no copyrighted music. Trending Songs aur collections Audius se stream hote hain, jahan independent artists apna music free share karte hain — ye koi official Bollywood/film catalog nahi hai. Add your own MP3 files to play them here.</footer>
   </main>
 </div>
 
@@ -289,10 +332,12 @@ function visible(){
   const q=query();
   return tracks.map((t,i)=>({t,i})).filter(({t})=>
     (view!=="favorites"||favs.has(t.id)) && (view!=="trending"||t.source==="audius") && (view!=="recent"||recentIds.includes(t.id)) && (view==="trending"||view==="favorites"||t.source!=="audius"||view==="browse") &&
-    (!q||(t.title+" "+t.artist+" "+(t.album||"")).toLowerCase().includes(q)));
+    (!q||view==="trending"||(t.title+" "+t.artist+" "+(t.album||"")).toLowerCase().includes(q)));
 }
 
 function render(){
+  if(view==="playlists"){renderPlaylists();updateLoadMore();return;}
+  $("plActions").style.display="none";$("rowsTitle").textContent="Songs";
   const rows=visible();
   $("grid").innerHTML=rows.length?rows.map(({t,i})=>`
     <div class="card" data-i="${i}">
@@ -315,6 +360,7 @@ function render(){
     const i=+el.dataset.i;
     if(i===current)toggle();else playTrack(i);
   }));
+  updateLoadMore();
   document.querySelectorAll("[data-fav]").forEach(b=>b.addEventListener("click",()=>{
     favs.has(b.dataset.fav)?favs.delete(b.dataset.fav):favs.add(b.dataset.fav);
     localStorage.setItem("surtaal-favs",JSON.stringify([...favs]));render();syncNowFav();
@@ -460,6 +506,7 @@ const VIEW_META={
   songs:["Songs","Everything in your library.","Library",false],
   favorites:["Favorites","Songs you loved with ♥.","Your Favorites",false],
   recent:["Recently Played","Jo gaane tumne haal mein sune.","History",false],
+  playlists:["My Playlists","Tumhari banayi hui playlists — refresh ke baad bhi rahengi.","Tumhari Playlists",false],
   trending:["Trending Songs","Asli gaane, naye artists ke — Audius se live. Search karke aur gaane bhi dhundho.","Trending Now 🔥",false]
 };
 function setView(v){
@@ -475,8 +522,26 @@ function setView(v){
   render();window.scrollTo({top:0,behavior:"smooth"});
 }
 document.querySelectorAll("[data-view]").forEach(el=>el.addEventListener("click",()=>setView(el.dataset.view)));
-$("search").addEventListener("input",e=>{$("searchM").value=e.target.value;render();if(view==="trending")audiusSearch(e.target.value.trim());});
-$("searchM").addEventListener("input",e=>{$("search").value=e.target.value;render();if(view==="trending")audiusSearch(e.target.value.trim());});
+function onSearchInput(v){
+  const q=v.trim();
+  if(q.length>=3){
+    view="trending";activeGenre="";
+    document.querySelectorAll(".genre,.mood").forEach(x=>x.classList.remove("on"));
+    document.querySelectorAll("[data-view]").forEach(el=>el.classList.toggle("active",el.dataset.view==="trending"));
+    $("heroSection").style.display="none";
+    $("pageTitle").textContent="“"+q+"” ke Gaane";
+    $("pageSub").textContent="Audius par independent artists ke gaane dhundh raha hoon…";
+    $("gridTitle").textContent="Search Results 🔎";
+    audiusSearch(q);
+  }else if(view==="trending"&&audiusState.mode==="search"&&q.length===0){
+    $("pageTitle").textContent="Trending Songs";$("gridTitle").textContent="Trending Now 🔥";
+    $("pageSub").textContent="Artists ke diye hue asli gaane, bina ads.";
+    loadTrending();
+  }
+  render();
+}
+$("search").addEventListener("input",e=>{$("searchM").value=e.target.value;onSearchInput(e.target.value);});
+$("searchM").addEventListener("input",e=>{$("search").value=e.target.value;onSearchInput(e.target.value);});
 
 /* ---- Add your own songs (stay on your device) ---- */
 $("fileInput").addEventListener("change",e=>{
@@ -493,33 +558,72 @@ document.addEventListener("keydown",e=>{
 /* ---- Real songs from Audius (independent artists, free to stream) ---- */
 let audiusLoaded=false;
 let audiusSeq=0, activeGenre="";
-async function loadAudius(url){
+const AUDIUS_LIMIT=30;
+let audiusState={mode:"trending",genre:"",query:"",offset:0,hasMore:false,loading:false};
+function audiusUrl(){
+  const base=audiusState.mode==="search"
+    ? "https://api.audius.co/v1/tracks/search?app_name=SurTaal&query="+encodeURIComponent(audiusState.query)
+    : "https://api.audius.co/v1/tracks/trending?app_name=SurTaal"+(audiusState.genre?"&genre="+encodeURIComponent(audiusState.genre):"");
+  return base+"&limit="+AUDIUS_LIMIT+"&offset="+audiusState.offset;
+}
+function updateLoadMore(){
+  const wrap=$("loadMoreWrap");if(!wrap)return;
+  const show=view==="trending"&&audiusState.hasMore;
+  wrap.style.display=show?"":"none";
+  const btn=$("loadMoreBtn");
+  btn.disabled=audiusState.loading;
+  btn.textContent=audiusState.loading?"Load ho raha hai…":"⬇ Aur Gaane Load Karo";
+}
+async function loadAudius(append=false){
   const seq=++audiusSeq;
+  audiusState.loading=true;updateLoadMore();
   try{
-    const r=await fetch(url);
+    const r=await fetch(audiusUrl());
     const j=await r.json();
     if(seq!==audiusSeq)return; /* purani request ka result naye genre ko na badle */
-    const list=(j.data||[]).filter(t=>t.is_streamable!==false&&t.duration>30);
-    tracks=tracks.filter(t=>t.source!=="audius");
+    const raw=j.data||[];
+    const list=raw.filter(t=>t.is_streamable!==false&&t.duration>30);
+    if(!append)tracks=tracks.filter(t=>t.source!=="audius");
+    const seen=new Set(tracks.map(t=>t.id));
+    let added=0;
     list.forEach(t=>{
-      tracks.push({id:"a-"+t.id,source:"audius",title:t.title.trim(),
+      const id="a-"+t.id;
+      if(seen.has(id))return;
+      seen.add(id);added++;
+      tracks.push({id,source:"audius",title:t.title.trim(),
         artist:(t.user&&t.user.name)||"Unknown Artist",album:t.genre||"Audius",
         emoji:"🎵",hue:Math.floor(Math.random()*360),dur:t.duration||0,
         artwork:t.artwork&&t.artwork["150x150"],
         url:"https://api.audius.co/v1/tracks/"+t.id+"/stream?app_name=SurTaal"});
     });
-    audiusLoaded=true;render();
-  }catch(e){/* offline: demo beats still work */}
+    audiusState.hasMore=raw.length>=AUDIUS_LIMIT&&added>0;
+    audiusLoaded=true;
+  }catch(e){audiusState.hasMore=false;/* offline: demo beats still work */}
+  audiusState.loading=false;
+  render();
 }
 function loadTrending(genre=""){
-  return loadAudius("https://api.audius.co/v1/tracks/trending?app_name=SurTaal&limit=24"+(genre?"&genre="+encodeURIComponent(genre):""));
+  audiusState={mode:"trending",genre,query:"",offset:0,hasMore:false,loading:false};
+  return loadAudius(false);
+}
+function loadCollection(name,queryText){
+  audiusState={mode:"search",genre:"",query:queryText,offset:0,hasMore:false,loading:false};
+  return loadAudius(false);
 }
 let searchTimer=null;
 function audiusSearch(q){
   clearTimeout(searchTimer);
   if(q.length<3)return;
-  searchTimer=setTimeout(()=>loadAudius("https://api.audius.co/v1/tracks/search?app_name=SurTaal&query="+encodeURIComponent(q)),600);
+  searchTimer=setTimeout(()=>{
+    audiusState={mode:"search",genre:"",query:q,offset:0,hasMore:false,loading:false};
+    loadAudius(false);
+  },600);
 }
+$("loadMoreBtn").addEventListener("click",async()=>{
+  if(audiusState.loading||!audiusState.hasMore)return;
+  audiusState.offset+=AUDIUS_LIMIT;
+  await loadAudius(true);
+});
 /* ---- Installable app (PWA) ---- */
 if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{});}
 let installPrompt=null;
@@ -597,7 +701,7 @@ setInterval(()=>{
 document.querySelectorAll(".genre").forEach(b=>b.onclick=async()=>{
   view="trending";activeGenre=b.dataset.genre;$("search").value="";$("searchM").value="";
   document.querySelectorAll(".nav-item").forEach(n=>n.classList.toggle("active",n.dataset.view==="trending"));
-  document.querySelectorAll(".genre").forEach(x=>x.classList.remove("on"));
+  document.querySelectorAll(".genre,.mood").forEach(x=>x.classList.remove("on"));
   b.classList.add("on");
   $("pageTitle").textContent=b.dataset.genre?b.textContent.trim()+" Gaane":"Trending Songs";
   $("gridTitle").textContent=b.dataset.genre?b.textContent.trim()+" Trending 🔥":"Trending Now 🔥";
@@ -607,6 +711,103 @@ document.querySelectorAll(".genre").forEach(b=>b.onclick=async()=>{
   await loadTrending(b.dataset.genre);
   render();
 });
+
+/* ---- Mood / language collections (Audius search, independent artists) ---- */
+document.querySelectorAll(".mood").forEach(b=>b.onclick=async()=>{
+  view="trending";activeGenre="";$("search").value="";$("searchM").value="";
+  document.querySelectorAll(".nav-item").forEach(n=>n.classList.toggle("active",n.dataset.view==="trending"));
+  document.querySelectorAll(".genre,.mood").forEach(x=>x.classList.remove("on"));
+  b.classList.add("on");
+  $("pageTitle").textContent=b.dataset.name+" Collection";
+  $("gridTitle").textContent=b.dataset.name+" Gaane 🎧";
+  $("heroSection").style.display="none";
+  $("pageSub").textContent="Independent artists ke "+b.dataset.name+" gaane — official film/Bollywood catalog nahi hai.";
+  $("grid").innerHTML="";$("rows").innerHTML='<div class="empty">Gaane load ho rahe hain…</div>';
+  await loadCollection(b.dataset.name,b.dataset.query);
+  render();
+});
+
+/* ---- My Playlists (localStorage, survives refresh) ---- */
+let playlists=JSON.parse(localStorage.getItem("surtaal-playlists")||"[]");
+let selectedPlaylistId=playlists.length?playlists[0].id:null;
+function savePlaylists(){localStorage.setItem("surtaal-playlists",JSON.stringify(playlists));}
+function snapshotTrack(t){
+  return {id:t.id,source:t.source||"",title:t.title,artist:t.artist,album:t.album||"",
+    emoji:t.emoji||"🎵",hue:t.hue||300,dur:t.dur||0,artwork:t.artwork||"",
+    url:(t.url&&!t.url.startsWith("blob:"))?t.url:""};
+}
+function ensurePlaylistTracks(){
+  playlists.forEach(pl=>pl.tracks.forEach(st=>{
+    if(tracks.some(t=>t.id===st.id))return;
+    const demo=DEMOS.find(d=>d.id===st.id);
+    tracks.push(demo||{...st});
+  }));
+}
+ensurePlaylistTracks();
+$("savePlaylistBtn").onclick=()=>{
+  const favTracks=tracks.filter(t=>favs.has(t.id));
+  if(!favTracks.length){alert("Pehle kuch gaane ♥ favorite karo, phir unse playlist banegi.");return;}
+  const name=(prompt("Playlist ka naam likho:","Meri Playlist")||"").trim();
+  if(!name)return;
+  const pl={id:"pl-"+Date.now(),name,tracks:favTracks.map(snapshotTrack)};
+  playlists.push(pl);selectedPlaylistId=pl.id;savePlaylists();
+  alert("Playlist ban gayi: "+name+" ("+pl.tracks.length+" gaane)");
+  setView("playlists");
+};
+$("playlistsBtn").onclick=()=>setView("playlists");
+function selectedPlaylist(){return playlists.find(p=>p.id===selectedPlaylistId)||playlists[0]||null;}
+function renderPlaylists(){
+  ensurePlaylistTracks();
+  const pl=selectedPlaylist();
+  if(pl)selectedPlaylistId=pl.id;
+  $("gridTitle").textContent="Tumhari Playlists";
+  $("rowsTitle").textContent=pl?pl.name+" ke Gaane":"Songs";
+  $("plActions").style.display=pl?"flex":"none";
+  $("grid").innerHTML=playlists.length?playlists.map(p=>`
+    <div class="card" data-pl="${p.id}">
+      <div class="art" style="background:linear-gradient(135deg,#a100f2,#fa2d48)">🎧<span class="playbadge">▶</span></div>
+      <b>${esc(p.name)}</b><span>${p.tracks.length} gaane${pl&&p.id===pl.id?" • selected":""}</span>
+    </div>`).join("")
+    :'<div class="empty">Abhi koi playlist nahi hai.<br>Gaane ♥ favorite karo, phir upar ＋ Playlist Banao dabao.</div>';
+  const list=pl?pl.tracks.map(st=>({t:tracks.find(t=>t.id===st.id),i:tracks.findIndex(t=>t.id===st.id)})).filter(x=>x.t):[];
+  $("rows").innerHTML=list.length?list.map(({t,i})=>`
+    <div class="row ${i===current?"active":""} ${i===current&&playing?"playing":""}" data-i="${i}">
+      <div class="thumb" style="background:${artBg(t)}">${t.artwork?`<img src="${t.artwork}" alt="" loading="lazy">`:t.emoji}</div>
+      <div class="meta"><b>${esc(t.title)}</b><span>${esc(t.artist)}</span></div>
+      <div class="eq"><i></i><i></i><i></i></div>
+      <button class="qbtn" data-queue="${i}" aria-label="Add to queue">＋</button>
+      <button class="heart ${favs.has(t.id)?"fav":""}" data-fav="${t.id}" aria-label="Favorite">♥</button>
+      <span class="dur">${t.dur?fmt(t.dur):"--:--"}</span>
+    </div>`).join("")
+    :'<div class="empty">Is playlist mein gaane nahi hain.</div>';
+  document.querySelectorAll("[data-pl]").forEach(el=>el.addEventListener("click",()=>{
+    selectedPlaylistId=el.dataset.pl;render();
+  }));
+  document.querySelectorAll("#rows [data-i]").forEach(el=>el.addEventListener("click",e=>{
+    if(e.target.dataset.fav||e.target.dataset.queue!==undefined)return;
+    const i=+el.dataset.i;
+    if(i===current)toggle();else playTrack(i);
+  }));
+  document.querySelectorAll("#rows [data-fav]").forEach(b=>b.addEventListener("click",()=>{
+    favs.has(b.dataset.fav)?favs.delete(b.dataset.fav):favs.add(b.dataset.fav);
+    localStorage.setItem("surtaal-favs",JSON.stringify([...favs]));render();syncNowFav();
+  }));
+}
+$("playAllBtn").onclick=()=>{
+  const pl=selectedPlaylist();if(!pl||!pl.tracks.length)return;
+  ensurePlaylistTracks();
+  const idxs=pl.tracks.map(st=>tracks.findIndex(t=>t.id===st.id)).filter(i=>i>=0);
+  if(!idxs.length)return;
+  queue=idxs.slice(1);
+  playTrack(idxs[0]);
+};
+$("deletePlaylistBtn").onclick=()=>{
+  const pl=selectedPlaylist();if(!pl)return;
+  if(!confirm("Playlist delete kar dein: "+pl.name+"?"))return;
+  playlists=playlists.filter(p=>p.id!==pl.id);
+  selectedPlaylistId=playlists.length?playlists[0].id:null;
+  savePlaylists();render();
+};
 
 loadTrending();
 render();
