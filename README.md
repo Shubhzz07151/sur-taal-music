@@ -7,7 +7,7 @@ Live: https://shubhzz07151.github.io/sur-taal-music/
 ![License: MIT](https://img.shields.io/badge/License-MIT-purple.svg)
 ![No dependencies](https://img.shields.io/badge/dependencies-none-pink.svg)
 
-## ✨ Features (v13)
+## ✨ Features (v14)
 
 - **Sab tarah ke gaane, legal sources se** — real songs stream from
   [Audius](https://audius.co), where independent artists share their music free.
@@ -32,6 +32,13 @@ Live: https://shubhzz07151.github.io/sur-taal-music/
   Your files never leave your device; there is no server and no upload.
 - **Lyrics** (synced where available, via LRCLIB), **queue**, **sleep timer**,
   **recently played**, **favorites**, **dark mode**.
+- **Android APK** — download `SurTaal.apk` from this repo and install it
+  (Android may ask to allow installs from your browser — "unknown apps" —
+  allow it once, then tap Install). The APK contains the full app; songs
+  stream live from Audius, so internet is needed for real tracks.
+- **Fast & smooth** — one list per screen, small artwork, no heavy blur;
+  if a song fails to load, SurTaal retries once and then auto-skips to the
+  next song with a message instead of hanging.
 - **Installable app (PWA)** — add SurTaal to your home screen; it opens like a
   real app. Songs stream live, so internet is needed for Audius tracks.
 - **Shuffle, repeat, next/previous**, seek bar, volume, and `Space` to
