@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0b12">
+<title>SurTaal — Open Source Music Player</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%237c3aed'/%3E%3Cpath d='M38 68V34l28-6v34' stroke='white' stroke-width='7' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='68' r='9' fill='white'/%3E%3Ccircle cx='60' cy='62' r='9' fill='white'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#0b0b12;--card:rgba(28,28,40,.62);--line:rgba(255,255,255,.11);--text:#f5f3ff;--muted:#a7a3b8;--brand:#8b5cf6;--brand2:#ec4899;--radius:22px}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden}
+.blob{position:fixed;border-radius:50%;filter:blur(90px);opacity:.55;pointer-events:none;z-index:0}
+.b1{width:480px;height:480px;background:#6d28d9;top:-160px;left:-120px}.b2{width:420px;height:420px;background:#be185d;bottom:-180px;right:-100px}.b3{width:300px;height:300px;background:#0e7490;top:42%;left:55%;opacity:.35}
+.wrap{position:relative;z-index:1;max-width:1080px;margin:0 auto;padding:28px 18px 150px}
+header{display:flex;align-items:center;gap:14px;margin-bottom:22px}
+.logo{width:52px;height:52px;border-radius:16px;background:linear-gradient(135deg,var(--brand),var(--brand2));display:grid;place-items:center;font-size:26px;box-shadow:0 10px 30px rgba(139,92,246,.45)}
+h1{font-size:32px;margin:0;letter-spacing:-.02em}.tag{color:var(--muted);margin-top:2px;font-size:14px}
+.glass{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);backdrop-filter:blur(24px) saturate(170%);-webkit-backdrop-filter:blur(24px) saturate(170%);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 18px 40px rgba(0,0,0,.35)}
+.hero{padding:24px;display:grid;grid-template-columns:190px 1fr;gap:24px;align-items:center}
+.cover{width:190px;height:190px;border-radius:20px;background:linear-gradient(135deg,#7c3aed,#ec4899 60%,#f59e0b);display:grid;place-items:center;font-size:74px;box-shadow:0 20px 45px rgba(0,0,0,.45)}
+.cover.playing{animation:pulse 2.2s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.025)}}
+.now-label{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.14em}
+.now-title{font-size:30px;font-weight:750;margin:6px 0 4px;letter-spacing:-.02em}.now-artist{color:var(--muted)}
+.bars{display:flex;gap:4px;align-items:flex-end;height:34px;margin:18px 0 4px}
+.bars i{width:5px;border-radius:99px;background:linear-gradient(var(--brand2),var(--brand));height:8px;transition:height .18s}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}
+input[type=search]{flex:1;min-width:200px;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.07);color:var(--text);font-size:15px;outline:none}
+input[type=search]:focus{border-color:var(--brand)}
+.btn{border:1px solid var(--line);background:rgba(255,255,255,.08);color:var(--text);padding:13px 18px;border-radius:14px;font-size:15px;cursor:pointer;transition:transform .12s,background .2s}
+.btn:active{transform:scale(.97)}.btn.primary{background:linear-gradient(135deg,var(--brand),var(--brand2));border:none;font-weight:650}
+.btn.on{background:rgba(139,92,246,.35);border-color:var(--brand)}
+.list{padding:8px}
+.row{display:flex;align-items:center;gap:14px;padding:13px 14px;border-radius:16px;cursor:pointer}
+.row:hover{background:rgba(255,255,255,.06)}.row.active{background:rgba(139,92,246,.20)}
+.thumb{width:48px;height:48px;border-radius:13px;display:grid;place-items:center;font-size:22px;flex:none}
+.meta{flex:1;min-width:0}.meta b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta span{color:var(--muted);font-size:13px}
+.heart{background:none;border:none;font-size:20px;cursor:pointer;color:#6b6880;padding:8px}.heart.fav{color:#f472b6}
+.dur{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+.empty{padding:34px;text-align:center;color:var(--muted)}
+.player{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;width:min(1040px,calc(100% - 24px));z-index:5;padding:16px 20px}
+.progress{display:flex;align-items:center;gap:12px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+input[type=range]{flex:1;accent-color:var(--brand);height:28px}
+.controls{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:4px}
+.ctl{width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.07);color:var(--text);font-size:17px;cursor:pointer}
+.ctl:active{transform:scale(.95)}.ctl.on{background:rgba(139,92,246,.4)}
+.play{width:62px;height:62px;font-size:24px;background:linear-gradient(135deg,var(--brand),var(--brand2));border:none;box-shadow:0 12px 28px rgba(236,72,153,.4)}
+.vol{display:flex;align-items:center;gap:8px;width:150px}
+footer{color:var(--muted);font-size:13px;text-align:center;margin-top:26px;line-height:1.6}
+@media(max-width:640px){.hero{grid-template-columns:1fr;text-align:center}.cover{margin:0 auto;width:160px;height:160px}.bars{justify-content:center}.vol{display:none}h1{font-size:27px}.now-title{font-size:24px}}
+@media(prefers-reduced-motion:reduce){.cover.playing{animation:none}}
+</style>
+</head>
+<body>
+<div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+<main class="wrap">
+  <header>
+    <div class="logo">🎵</div>
+    <div><h1>SurTaal</h1><div class="tag">Open-source music player · your songs, your vibe</div></div>
+  </header>
+
+  <section class="glass hero">
+    <div class="cover" id="cover">🎧</div>
+    <div>
+      <div class="now-label">Now playing</div>
+      <div class="now-title" id="nowTitle">Pick a track</div>
+      <div class="now-artist" id="nowArtist">Demo beats are generated live in your browser — no downloads, no copyright issues.</div>
+      <div class="bars" id="bars" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <div class="toolbar">
+    <input type="search" id="search" placeholder="Search tracks…" aria-label="Search tracks">
+    <button class="btn" id="favFilter">♥ Favorites</button>
+    <label class="btn primary" for="fileInput">＋ Add your MP3s</label>
+    <input type="file" id="fileInput" accept="audio/*" multiple hidden>
+  </div>
+
+  <section class="glass list" id="list" aria-label="Playlist"></section>
+
+  <footer>Built with plain HTML, CSS &amp; JavaScript — no build step.<br>
+  Demo tracks are original loops generated with the Web Audio API. Add your own MP3 files to play them here; files never leave your device.</footer>
+</main>
+
+<section class="glass player" aria-label="Player controls">
+  <div class="progress"><span id="cur">0:00</span><input type="range" id="seek" min="0" max="100" value="0" aria-label="Seek"><span id="total">0:00</span></div>
+  <div class="controls">
+    <button class="ctl" id="shuffle" title="Shuffle">🔀</button>
+    <button class="ctl" id="prev" title="Previous">⏮</button>
+    <button class="ctl play" id="playBtn" title="Play / pause">▶</button>
+    <button class="ctl" id="next" title="Next">⏭</button>
+    <button class="ctl" id="repeat" title="Repeat">🔁</button>
+    <div class="vol"><span>🔊</span><input type="range" id="volume" min="0" max="100" value="80" aria-label="Volume"></div>
+  </div>
+</section>
+
+<audio id="audio"></audio>
+<script>
+"use strict";
+/* Demo tracks: original chord loops, generated live — nothing copyrighted. */
+const DEMOS=[
+ {id:"d1",title:"Midnight Drive (Demo)",artist:"SurTaal Loops",emoji:"🌃",hue:265,dur:32,bpm:92,notes:[220,261.63,329.63,392],bass:110},
+ {id:"d2",title:"Monsoon Morning (Demo)",artist:"SurTaal Loops",emoji:"🌧️",hue:190,dur:32,bpm:76,notes:[196,246.94,293.66,349.23],bass:98},
+ {id:"d3",title:"Gym Mode (Demo)",artist:"SurTaal Loops",emoji:"🔥",hue:16,dur:32,bpm:128,notes:[164.81,196,246.94,329.63],bass:82.41},
+ {id:"d4",title:"Lo-fi Chai (Demo)",artist:"SurTaal Loops",emoji:"☕",hue:36,dur:32,bpm:70,notes:[174.61,220,261.63,311.13],bass:87.31},
+ {id:"d5",title:"Neon City (Demo)",artist:"SurTaal Loops",emoji:"💜",hue:300,dur:32,bpm:110,notes:[233.08,293.66,349.23,466.16],bass:116.54},
+ {id:"d6",title:"Focus Flow (Demo)",artist:"SurTaal Loops",emoji:"🧘",hue:150,dur:32,bpm:64,notes:[146.83,220,293.66,369.99],bass:73.42}
+];
+let tracks=[...DEMOS], current=-1, playing=false, shuffle=false, repeat=false, favOnly=false;
+let favs=new Set(JSON.parse(localStorage.getItem("surtaal-favs")||"[]"));
+const $=id=>document.getElementById(id);
+const audio=$("audio");
+let actx=null, master=null, stepTimer=null, step=0, demoStart=0, demoElapsed=0;
+
+for(let i=0;i<28;i++){const b=document.createElement("i");$("bars").appendChild(b);}
+const barEls=[...$("bars").children];
+setInterval(()=>{barEls.forEach(b=>b.style.height=(playing?8+Math.random()*26:8)+"px");},190);
+
+const fmt=s=>{if(!isFinite(s)||s<0)s=0;const m=Math.floor(s/60),x=Math.floor(s%60);return m+":"+(x<10?"0":"")+x;};
+const esc=s=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function render(){
+  const q=$("search").value.trim().toLowerCase();
+  const rows=tracks.map((t,i)=>({t,i})).filter(({t})=>
+    (!favOnly||favs.has(t.id)) && (!q||(t.title+" "+t.artist).toLowerCase().includes(q)));
+  $("list").innerHTML=rows.length?rows.map(({t,i})=>`
+    <div class="row ${i===current?"active":""}" data-i="${i}" role="button" tabindex="0">
+      <div class="thumb" style="background:linear-gradient(135deg,hsl(${t.hue} 80% 55%),hsl(${(t.hue+60)%360} 85% 50%))">${t.emoji}</div>
+      <div class="meta"><b>${esc(t.title)}</b><span>${esc(t.artist)}</span></div>
+      <span class="dur">${t.dur?fmt(t.dur):"--:--"}</span>
+      <button class="heart ${favs.has(t.id)?"fav":""}" data-fav="${t.id}" aria-label="Favorite">♥</button>
+    </div>`).join("")
+    :`<div class="empty">No tracks here yet.<br>Try another search, or add your own MP3s above. 🎶</div>`;
+  document.querySelectorAll(".row").forEach(r=>{
+    r.addEventListener("click",e=>{if(e.target.dataset.fav)return;playTrack(+r.dataset.i);});
+    r.addEventListener("keydown",e=>{if(e.key==="Enter")playTrack(+r.dataset.i);});
+  });
+  document.querySelectorAll("[data-fav]").forEach(b=>b.addEventListener("click",()=>{
+    favs.has(b.dataset.fav)?favs.delete(b.dataset.fav):favs.add(b.dataset.fav);
+    localStorage.setItem("surtaal-favs",JSON.stringify([...favs]));render();
+  }));
+}
+
+/* ---- Demo loop engine (Web Audio) ---- */
+function ensureCtx(){
+  if(!actx){actx=new (window.AudioContext||window.webkitAudioContext)();
+    master=actx.createGain();master.gain.value=$("volume").value/100*.6;master.connect(actx.destination);}
+  if(actx.state==="suspended")actx.resume();
+}
+function tone(freq,time,dur,type,vol){
+  const o=actx.createOscillator(),g=actx.createGain();
+  o.type=type;o.frequency.value=freq;
+  g.gain.setValueAtTime(0,time);g.gain.linearRampToValueAtTime(vol,time+.02);
+  g.gain.exponentialRampToValueAtTime(.0001,time+dur);
+  o.connect(g);g.connect(master);o.start(time);o.stop(time+dur+.05);
+}
+function startDemo(t){
+  ensureCtx();stopDemo();step=0;demoStart=performance.now()-demoElapsed*1000;
+  const stepMs=60000/t.bpm/2;
+  const tick=()=>{
+    const now=actx.currentTime+.03, s=step%16;
+    if(s%4===0)tone(t.bass,now,.5,"sine",.5);                       // bass
+    if(s%2===0)tone(t.notes[(step>>1)%4],now,.42,"triangle",.22);   // melody
+    if(s%4===2)tone(t.notes[0]*2,now,.25,"sine",.08);               // sparkle
+    step++;
+  };
+  tick();stepTimer=setInterval(tick,stepMs);
+}
+function stopDemo(){if(stepTimer){clearInterval(stepTimer);stepTimer=null;}}
+
+/* ---- Playback ---- */
+function playTrack(i){
+  if(i<0||i>=tracks.length)return;
+  current=i;const t=tracks[i];demoElapsed=0;
+  $("nowTitle").textContent=t.title;$("nowArtist").textContent=t.artist;
+  $("cover").textContent=t.emoji;
+  $("cover").style.background=`linear-gradient(135deg,hsl(${t.hue} 80% 55%),hsl(${(t.hue+70)%360} 85% 50%))`;
+  $("total").textContent=fmt(t.dur||0);
+  if(t.url){stopDemo();audio.src=t.url;audio.volume=$("volume").value/100;audio.play();}
+  else{audio.pause();audio.removeAttribute("src");startDemo(t);}
+  setPlaying(true);render();
+}
+function setPlaying(p){
+  playing=p;$("playBtn").textContent=p?"⏸":"▶";
+  $("cover").classList.toggle("playing",p);
+}
+function toggle(){
+  if(current<0){playTrack(0);return;}
+  const t=tracks[current];
+  if(playing){if(t.url)audio.pause();else{demoElapsed=(performance.now()-demoStart)/1000;stopDemo();}setPlaying(false);}
+  else{if(t.url)audio.play();else startDemo(t);setPlaying(true);}
+}
+function move(dir){
+  if(!tracks.length)return;
+  let n=shuffle?Math.floor(Math.random()*tracks.length)
+               :(current+dir+tracks.length)%tracks.length;
+  playTrack(n);
+}
+$("playBtn").onclick=toggle;$("next").onclick=()=>move(1);$("prev").onclick=()=>move(-1);
+$("shuffle").onclick=e=>{shuffle=!shuffle;e.currentTarget.classList.toggle("on",shuffle);};
+$("repeat").onclick=e=>{repeat=!repeat;e.currentTarget.classList.toggle("on",repeat);};
+$("favFilter").onclick=e=>{favOnly=!favOnly;e.currentTarget.classList.toggle("on",favOnly);render();};
+$("search").addEventListener("input",render);
+$("volume").addEventListener("input",e=>{
+  audio.volume=e.target.value/100;
+  if(master)master.gain.value=e.target.value/100*.6;
+});
+audio.addEventListener("ended",()=>repeat?playTrack(current):move(1));
+audio.addEventListener("loadedmetadata",()=>{
+  if(current>=0&&tracks[current].url){tracks[current].dur=audio.duration;$("total").textContent=fmt(audio.duration);render();}
+});
+$("seek").addEventListener("input",e=>{
+  const t=tracks[current];if(!t)return;
+  const pos=e.target.value/100*(t.dur||0);
+  if(t.url)audio.currentTime=pos;else{demoElapsed=pos;if(playing)startDemo(t);}
+});
+setInterval(()=>{
+  const t=tracks[current];if(!t)return;
+  const pos=t.url?audio.currentTime:(playing?(performance.now()-demoStart)/1000:demoElapsed);
+  $("cur").textContent=fmt(pos);
+  if(t.dur)$("seek").value=Math.min(100,pos/t.dur*100);
+  if(!t.url&&playing&&pos>=t.dur){repeat?playTrack(current):move(1);}
+},400);
+
+/* ---- Add your own songs (stay on your device) ---- */
+$("fileInput").addEventListener("change",e=>{
+  [...e.target.files].forEach((f,k)=>{
+    tracks.push({id:"f"+Date.now()+"-"+k,title:f.name.replace(/\.[^.]+$/,""),
+      artist:"Your file",emoji:"🎤",hue:Math.floor(Math.random()*360),
+      dur:0,url:URL.createObjectURL(f)});
+  });
+  e.target.value="";render();
+});
+document.addEventListener("keydown",e=>{
+  if(e.code==="Space"&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();toggle();}
+});
+render();
+</script>
+</body>
+</html>
