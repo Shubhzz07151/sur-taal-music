@@ -3,7 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#fa2d48">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="SurTaal">
 <title>SurTaal — Music</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23fa2d48'/%3E%3Cpath d='M40 70V32l26-5v38' stroke='white' stroke-width='7' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='33' cy='70' r='9' fill='white'/%3E%3Ccircle cx='59' cy='65' r='9' fill='white'/%3E%3C/svg%3E">
 <style>
@@ -111,9 +116,11 @@ footer{color:var(--muted);font-size:12.5px;margin-top:36px;line-height:1.6}
     <div class="nav-item active" data-view="listen"><span class="ic">▶</span> Listen Now</div>
     <div class="nav-item" data-view="browse"><span class="ic">▦</span> Browse</div>
     <div class="side-label">Library</div>
+    <div class="nav-item" data-view="trending"><span class="ic">🔥</span>Trending Songs</div>
     <div class="nav-item" data-view="songs"><span class="ic">♪</span> Songs</div>
     <div class="nav-item" data-view="favorites"><span class="ic">♥</span> Favorites</div>
     <label class="add-btn" for="fileInput">＋ Add Your Songs</label>
+    <button class="add-btn" id="installBtn" style="width:100%;border:none;background:#1d1d1f">⬇ Download App</button>
     <p class="side-note">Demo tracks are original beats generated live in your browser. Your own MP3s never leave your device.</p>
   </aside>
 
@@ -424,6 +431,16 @@ function audiusSearch(q){
   if(q.length<3)return;
   searchTimer=setTimeout(()=>loadAudius("https://api.audius.co/v1/tracks/search?app_name=SurTaal&query="+encodeURIComponent(q)),600);
 }
+/* ---- Installable app (PWA) ---- */
+if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{});}
+let installPrompt=null;
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;});
+document.querySelectorAll("#installBtn").forEach(b=>b.addEventListener("click",async()=>{
+  if(installPrompt){installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;}
+  else if(/iphone|ipad/i.test(navigator.userAgent)){alert("iPhone par app lagane ke liye: neeche Share button dabao, phir 'Add to Home Screen' chuno. SurTaal ka icon home screen par aa jayega.");}
+  else{alert("Browser ke menu (⋮) mein 'Install app' ya 'Add to Home screen' chuno. SurTaal phone mein app ki tarah lag jayega.");}
+}));
+
 loadTrending();
 render();
 </script>
