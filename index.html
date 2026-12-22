@@ -467,7 +467,12 @@ function setView(v){
   $("pageTitle").textContent=title;$("pageSub").textContent=sub;$("gridTitle").textContent=grid;
   $("heroSection").style.display=hero?"":"none";
   document.querySelectorAll("[data-view]").forEach(el=>el.classList.toggle("active",el.dataset.view===v));
-  if(v==="trending")loadTrending();render();window.scrollTo({top:0,behavior:"smooth"});
+  if(v==="trending"&&typeof activeGenre!=="undefined"&&activeGenre){
+    const btn=document.querySelector('.genre[data-genre="'+activeGenre+'"]');
+    if(btn){$("pageTitle").textContent=btn.textContent.trim()+" Gaane";$("gridTitle").textContent=btn.textContent.trim()+" Trending 🔥";$("pageSub").textContent="Is genre ke trending asli gaane.";}
+    loadTrending(activeGenre);
+  }else if(v==="trending")loadTrending();
+  render();window.scrollTo({top:0,behavior:"smooth"});
 }
 document.querySelectorAll("[data-view]").forEach(el=>el.addEventListener("click",()=>setView(el.dataset.view)));
 $("search").addEventListener("input",e=>{$("searchM").value=e.target.value;render();if(view==="trending")audiusSearch(e.target.value.trim());});
@@ -487,10 +492,13 @@ document.addEventListener("keydown",e=>{
 });
 /* ---- Real songs from Audius (independent artists, free to stream) ---- */
 let audiusLoaded=false;
+let audiusSeq=0, activeGenre="";
 async function loadAudius(url){
+  const seq=++audiusSeq;
   try{
     const r=await fetch(url);
     const j=await r.json();
+    if(seq!==audiusSeq)return; /* purani request ka result naye genre ko na badle */
     const list=(j.data||[]).filter(t=>t.is_streamable!==false&&t.duration>30);
     tracks=tracks.filter(t=>t.source!=="audius");
     list.forEach(t=>{
@@ -504,7 +512,7 @@ async function loadAudius(url){
   }catch(e){/* offline: demo beats still work */}
 }
 function loadTrending(genre=""){
-  loadAudius("https://api.audius.co/v1/tracks/trending?app_name=SurTaal&limit=24"+(genre?"&genre="+encodeURIComponent(genre):""));
+  return loadAudius("https://api.audius.co/v1/tracks/trending?app_name=SurTaal&limit=24"+(genre?"&genre="+encodeURIComponent(genre):""));
 }
 let searchTimer=null;
 function audiusSearch(q){
@@ -587,7 +595,7 @@ setInterval(()=>{
 },700);
 
 document.querySelectorAll(".genre").forEach(b=>b.onclick=async()=>{
-  view="trending";$("search").value="";$("searchM").value="";
+  view="trending";activeGenre=b.dataset.genre;$("search").value="";$("searchM").value="";
   document.querySelectorAll(".nav-item").forEach(n=>n.classList.toggle("active",n.dataset.view==="trending"));
   document.querySelectorAll(".genre").forEach(x=>x.classList.remove("on"));
   b.classList.add("on");
