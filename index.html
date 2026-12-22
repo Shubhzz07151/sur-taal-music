@@ -151,6 +151,16 @@ body.dark .nav-item:hover{background:rgba(255,255,255,.07)}
       <button class="chip" id="queueBtn">☰ Queue</button>
       <button class="chip" id="sleepBtn">😴 Sleep Timer: Off</button>
     </div>
+    <div class="top-actions" id="genreRow">
+      <button class="chip genre" data-genre="">🔥 Sab Trending</button>
+      <button class="chip genre" data-genre="Hip-Hop/Rap">🎤 Hip-Hop</button>
+      <button class="chip genre" data-genre="Electronic">🎛️ Electronic</button>
+      <button class="chip genre" data-genre="Pop">⭐ Pop</button>
+      <button class="chip genre" data-genre="Rock">🎸 Rock</button>
+      <button class="chip genre" data-genre="Lo-Fi">☕ Lo-Fi</button>
+      <button class="chip genre" data-genre="R&B/Soul">💜 R&amp;B</button>
+      <button class="chip genre" data-genre="Jazz">🎷 Jazz</button>
+    </div>
     <input class="mobile-search" id="searchM" type="search" placeholder="Search" aria-label="Search">
 
     <section id="heroSection">
@@ -544,6 +554,16 @@ setInterval(()=>{
   const on=$("lyr-"+idx);
   if(on&&$("lyricsOverlay").classList.contains("open"))on.scrollIntoView({block:"center",behavior:"smooth"});
 },700);
+
+document.querySelectorAll(".genre").forEach(b=>b.onclick=async()=>{
+  view="trending";query="";
+  document.querySelectorAll(".nav-item").forEach(n=>n.classList.toggle("active",n.dataset.view==="trending"));
+  document.querySelectorAll(".genre").forEach(x=>x.style.outline="");
+  b.style.outline="2px solid var(--red)";
+  $("rows").innerHTML='<div class="empty">Gaane load ho rahe hain…</div>';
+  await loadTrending(b.dataset.genre);
+  render();
+});
 
 loadTrending();
 render();
