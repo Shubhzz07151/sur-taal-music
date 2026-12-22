@@ -42,7 +42,7 @@ h2{font-size:22px;letter-spacing:-.01em;margin:30px 0 4px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:20px}
 .card{cursor:pointer}
 .card:active{transform:scale(.98)}
-.art{aspect-ratio:1;border-radius:12px;display:grid;place-items:center;font-size:58px;color:#fff;box-shadow:0 8px 22px rgba(0,0,0,.16);position:relative;overflow:hidden}
+.art img{width:100%;height:100%;object-fit:cover;border-radius:12px}.thumb img{width:100%;height:100%;object-fit:cover;border-radius:7px}.art{aspect-ratio:1;border-radius:12px;display:grid;place-items:center;font-size:58px;color:#fff;box-shadow:0 8px 22px rgba(0,0,0,.16);position:relative;overflow:hidden}
 .art .playbadge{position:absolute;right:10px;bottom:10px;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.92);color:var(--red);display:grid;place-items:center;font-size:15px;opacity:0;transition:opacity .15s}
 .card:hover .playbadge,.row:hover .playbadge{opacity:1}
 .card b{display:block;margin-top:9px;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -148,13 +148,14 @@ footer{color:var(--muted);font-size:12.5px;margin-top:36px;line-height:1.6}
     <section class="rows" id="rows"></section>
 
     <footer>SurTaal is an open-source music player built with plain HTML, CSS &amp; JavaScript.<br>
-    Demo tracks are original loops generated with the Web Audio API — no copyrighted music. Add your own MP3 files to play them here.</footer>
+    Demo tracks are original loops generated with the Web Audio API — no copyrighted music. Trending Songs stream from Audius, where independent artists share their music free. Add your own MP3 files to play them here.</footer>
   </main>
 </div>
 
 <nav class="mobile-nav">
   <button data-view="listen" class="active"><span class="ic">▶</span>Listen Now</button>
   <button data-view="browse"><span class="ic">▦</span>Browse</button>
+  <button data-view="trending"><span class="ic">🔥</span>Trending</button>
   <button data-view="songs"><span class="ic">♪</span>Songs</button>
   <button data-view="favorites"><span class="ic">♥</span>Favorites</button>
 </nav>
@@ -211,7 +212,7 @@ const query=()=>($("search").value||$("searchM").value||"").trim().toLowerCase()
 function visible(){
   const q=query();
   return tracks.map((t,i)=>({t,i})).filter(({t})=>
-    (view!=="favorites"||favs.has(t.id)) &&
+    (view!=="favorites"||favs.has(t.id)) && (view!=="trending"||t.source==="audius") && (view==="trending"||view==="favorites"||t.source!=="audius"||view==="browse") &&
     (!q||(t.title+" "+t.artist+" "+(t.album||"")).toLowerCase().includes(q)));
 }
 
@@ -219,13 +220,13 @@ function render(){
   const rows=visible();
   $("grid").innerHTML=rows.length?rows.map(({t,i})=>`
     <div class="card" data-i="${i}">
-      <div class="art" style="background:${artBg(t)}">${t.emoji}<span class="playbadge">${i===current&&playing?"⏸":"▶"}</span></div>
+      <div class="art" style="background:${artBg(t)}">${t.artwork?`<img src="${t.artwork}" alt="" loading="lazy">`:t.emoji}<span class="playbadge">${i===current&&playing?"⏸":"▶"}</span></div>
       <b>${esc(t.title)}</b><span>${esc(t.artist)}</span>
     </div>`).join("")
     :`<div class="empty">Nothing here yet.<br>${view==="favorites"?"Tap ♥ on a song to add it.":"Add your own songs to get started."}</div>`;
   $("rows").innerHTML=rows.length?rows.map(({t,i})=>`
     <div class="row ${i===current?"active":""} ${i===current&&playing?"playing":""}" data-i="${i}">
-      <div class="thumb" style="background:${artBg(t)}">${t.emoji}</div>
+      <div class="thumb" style="background:${artBg(t)}">${t.artwork?`<img src="${t.artwork}" alt="" loading="lazy">`:t.emoji}</div>
       <div class="meta"><b>${esc(t.title)}</b><span>${esc(t.artist)}${t.album?" — "+esc(t.album):""}</span></div>
       <div class="eq"><i></i><i></i><i></i></div>
       <button class="heart ${favs.has(t.id)?"fav":""}" data-fav="${t.id}" aria-label="Favorite">♥</button>
@@ -308,7 +309,7 @@ function playTrack(i){
   current=i;const t=tracks[i];demoElapsed=0;
   $("nowTitle").textContent=t.title;
   $("nowArtist").textContent=t.artist+(t.album?" — "+t.album:"");
-  $("nowArt").textContent=t.emoji;$("nowArt").style.background=artBg(t);
+  $("nowArt").innerHTML=t.artwork?`<img src="${t.artwork}" alt="">`:t.emoji;$("nowArt").style.background=artBg(t);
   $("total").textContent=fmt(t.dur||0);$("cur").textContent="0:00";$("seek").value=0;
   document.title="▶ "+t.title+" — SurTaal";
   if(t.url){stopDemo();audio.src=t.url;audio.volume=$("volume").value/100;audio.play();}
@@ -370,18 +371,19 @@ const VIEW_META={
   listen:["Listen Now","Your music, your vibe. Press play.","Recently Played",true],
   browse:["Browse","Demo beats and your own songs, all in one place.","All Tracks",true],
   songs:["Songs","Everything in your library.","Library",false],
-  favorites:["Favorites","Songs you loved with ♥.","Your Favorites",false]
+  favorites:["Favorites","Songs you loved with ♥.","Your Favorites",false],
+  trending:["Trending Songs","Asli gaane, naye artists ke — Audius se live. Search karke aur gaane bhi dhundho.","Trending Now 🔥",false]
 };
 function setView(v){
   view=v;const[title,sub,grid,hero]=VIEW_META[v];
   $("pageTitle").textContent=title;$("pageSub").textContent=sub;$("gridTitle").textContent=grid;
   $("heroSection").style.display=hero?"":"none";
   document.querySelectorAll("[data-view]").forEach(el=>el.classList.toggle("active",el.dataset.view===v));
-  render();window.scrollTo({top:0,behavior:"smooth"});
+  if(v==="trending")loadTrending();render();window.scrollTo({top:0,behavior:"smooth"});
 }
 document.querySelectorAll("[data-view]").forEach(el=>el.addEventListener("click",()=>setView(el.dataset.view)));
-$("search").addEventListener("input",e=>{$("searchM").value=e.target.value;render();});
-$("searchM").addEventListener("input",e=>{$("search").value=e.target.value;render();});
+$("search").addEventListener("input",e=>{$("searchM").value=e.target.value;render();if(view==="trending")audiusSearch(e.target.value.trim());});
+$("searchM").addEventListener("input",e=>{$("search").value=e.target.value;render();if(view==="trending")audiusSearch(e.target.value.trim());});
 
 /* ---- Add your own songs (stay on your device) ---- */
 $("fileInput").addEventListener("change",e=>{
@@ -395,6 +397,34 @@ $("fileInput").addEventListener("change",e=>{
 document.addEventListener("keydown",e=>{
   if(e.code==="Space"&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();toggle();}
 });
+/* ---- Real songs from Audius (independent artists, free to stream) ---- */
+let audiusLoaded=false;
+async function loadAudius(url){
+  try{
+    const r=await fetch(url);
+    const j=await r.json();
+    const list=(j.data||[]).filter(t=>t.is_streamable!==false&&t.duration>30);
+    tracks=tracks.filter(t=>t.source!=="audius");
+    list.forEach(t=>{
+      tracks.push({id:"a-"+t.id,source:"audius",title:t.title.trim(),
+        artist:(t.user&&t.user.name)||"Unknown Artist",album:t.genre||"Audius",
+        emoji:"🎵",hue:Math.floor(Math.random()*360),dur:t.duration||0,
+        artwork:t.artwork&&t.artwork["480x480"],
+        url:"https://api.audius.co/v1/tracks/"+t.id+"/stream?app_name=SurTaal"});
+    });
+    audiusLoaded=true;render();
+  }catch(e){/* offline: demo beats still work */}
+}
+function loadTrending(){
+  if(!audiusLoaded)loadAudius("https://api.audius.co/v1/tracks/trending?app_name=SurTaal&limit=24");
+}
+let searchTimer=null;
+function audiusSearch(q){
+  clearTimeout(searchTimer);
+  if(q.length<3)return;
+  searchTimer=setTimeout(()=>loadAudius("https://api.audius.co/v1/tracks/search?app_name=SurTaal&query="+encodeURIComponent(q)),600);
+}
+loadTrending();
 render();
 </script>
 </body>
