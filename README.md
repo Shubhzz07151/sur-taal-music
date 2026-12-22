@@ -7,7 +7,7 @@ Live: https://shubhzz07151.github.io/sur-taal-music/
 ![License: MIT](https://img.shields.io/badge/License-MIT-purple.svg)
 ![No dependencies](https://img.shields.io/badge/dependencies-none-pink.svg)
 
-## ✨ Features (v12)
+## ✨ Features (v13)
 
 - **Sab tarah ke gaane, legal sources se** — real songs stream from
   [Audius](https://audius.co), where independent artists share their music free.
@@ -36,6 +36,30 @@ Live: https://shubhzz07151.github.io/sur-taal-music/
   real app. Songs stream live, so internet is needed for Audius tracks.
 - **Shuffle, repeat, next/previous**, seek bar, volume, and `Space` to
   play/pause.
+
+
+- **Apple Music-style home + player (v13)** — clean Listen Now home with
+  Recently Played and Trending horizontal rows, colorful collection tiles,
+  a tidy mini player, and a full-screen Now Playing sheet (big artwork,
+  scrubber, shuffle/repeat, volume, lyrics, queue). Faster scrolling:
+  limited cards, small artwork, no heavy shadows/blur on lists.
+- **Easy install** — prominent **⬇ App Install Karo** button on the home
+  screen. Android/Chrome shows the native install prompt; iPhone shows a
+  simple 3-step sheet. The button hides itself once the app is installed.
+
+## 📲 App install karo (easy steps)
+
+**Android (Chrome):** SurTaal kholo → **⬇ App Install Karo** dabao →
+**Install** dabao. Bas, icon home screen par aa jayega.
+Agar button se prompt na aaye toh Chrome ke ⋮ menu mein **Install app**
+chuno.
+
+**iPhone (Safari):** SurTaal kholo → neeche **Share** button (⬆️) dabao →
+**Add to Home Screen** chuno → **Add** dabao. Bas, icon home screen par
+aa jayega.
+
+Install ke baad SurTaal asli app ki tarah full-screen khulta hai. Gaane
+stream hote hain, isliye internet chahiye.
 
 ## 🎼 Where the music comes from (honest note)
 
